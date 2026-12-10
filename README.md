@@ -33,7 +33,6 @@
 - [Command line](#command-line)
 - [Configuration file](#configuration-file)
 - [Where files go](#where-files-go)
-- [How the fix works](#how-the-fix-works)
 - [Troubleshooting](#troubleshooting)
 - [Building from source](#building-from-source)
 - [Publishing a new version](#publishing-a-new-version)
