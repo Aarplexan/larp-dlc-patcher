@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+- CI: two Clippy lints added in Rust 1.100 (`large_enum_variant`, `needless_range_loop`).
+
 ## [2.1.0] - 2026-12-10
 
 ### Added

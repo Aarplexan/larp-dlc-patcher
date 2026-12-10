@@ -58,7 +58,8 @@ pub enum Msg {
 }
 
 pub enum Outcome {
-    Ok(Summary),
+    /// En boîte : le résumé est bien plus gros que les autres variantes.
+    Ok(Box<Summary>),
     Failed(String),
     Cancelled,
 }
@@ -168,7 +169,7 @@ pub fn spawn(job: Job, tx: Sender<Msg>, repaint: impl Fn() + Send + 'static) -> 
         let outcome = match res {
             Ok(mut s) => {
                 s.log_file = log_file;
-                Outcome::Ok(s)
+                Outcome::Ok(Box::new(s))
             }
             Err(Stop::Cancelled) => Outcome::Cancelled,
             Err(Stop::Fail(e)) => Outcome::Failed(e),
