@@ -15,9 +15,9 @@
 </div>
 
 > [!IMPORTANT]
-> **For add-ons you own only.** larp runs offline and cannot check purchases, so the fix trusts what you tick.
-> Only enable the **Ultimate Edition Upgrade** and/or the **Vice City Pack** if you bought them on your own Xbox account.
-> This repository is private and meant for personal use. It contains no game files and is not affiliated with the
+> larp runs offline and cannot check purchases, so the fix trusts what you tick.
+> Only enable the **Ultimate Edition Upgrade** and/or the **Vice City Pack**.
+> It contains no game files and is not affiliated with the
 > game's developer or publisher, nor with the larp project.
 
 ## Contents
@@ -104,7 +104,7 @@ The **Diagnostics** page checks all of this for you.
 
 1. **Pick your Larp folder.** On first launch, the *First step* card lists the Larp folders found on your PC
    (drive roots, game folders, Desktop, Downloads, Documents). Click **Use**, or **Browse** to choose another one.
-2. **Tick the add-ons you own** — *Ultimate Edition* and/or *Vice City Pack*.
+2. **Tick the add-ons you want** — *Ultimate Edition* and/or *Vice City Pack*.
 3. Click **RUN THE PATCH**. The first build takes several minutes; later ones are much faster thanks to the shared cache.
 4. When the card turns green (*"larp vX is ready"*), start the game as usual with `series-x.cmd` or `series-s.cmd`.
 
@@ -118,7 +118,7 @@ To check it worked, open `logs\play.log` in your Larp folder after a launch: it 
 - **Versions** — your installed version and whether it contains the fix, next to the latest stable release.
   A badge tells you when an update is available. **⟳** checks again, **Release notes** shows the changelog,
   **View on GitHub** opens the release page.
-- **Add-ons** — tick what you own. **Version to build** defaults to the latest stable; you can pin any release
+- **Add-ons** — tick what you want. **Version to build** defaults to the latest stable; you can pin any release
   (including pre-releases) from the list.
 - **Progress** — the six steps, the current one with a spinner, an overall percentage and the elapsed time.
   The big button turns into **CANCEL** while running; cancelling stops the download, the extraction or cargo cleanly.
@@ -224,32 +224,6 @@ Missing keys take their default value, so older files keep working.
 ├─ bin\larp.exe.bak-before-v1.3.0      backups made before each install
 └─ BUILD.txt                           version, enabled add-ons and SHA-256 of larp.exe
 ```
-
-## How the fix works
-
-larp emulates the Xbox store offline in `crates/larp-hle/src/modules/xstore.rs`. When the game asks whether a
-**durable** (an add-on) is licensed, upstream larp always answers *not owned*.
-
-The fix (the same approach as the CNF larp source) changes that answer:
-
-- `owned_ids()` reads the add-ons you own from the `LARP_OWNED` environment variable (store IDs separated by commas);
-- if `LARP_OWNED` is not set, it uses `DEFAULT_OWNED`, written at build time from the add-ons you ticked;
-- `license_for_durables_async` answers *valid* only for those IDs — never by pattern, never for every ID asked;
-- each ID the game asks about is logged once with the answer, so you can read them in `logs\play.log`.
-
-| Add-on | Microsoft Store ID |
-|---|---|
-| Ultimate Edition Upgrade | `9PN4LLBR8RCH` |
-| Vice City Pack | `9PLVSSH8849X` |
-
-The patch locates the code by meaning rather than by line numbers, keeps Windows line endings, recognises a file that is
-already patched (it then only updates the add-on list) and refuses to touch code it does not recognise — in that case
-nothing is built and the app says the fix needs updating for that larp release.
-
-After installing, the app reads `bin\larp.exe` back, compares its SHA-256 with the build and checks that it contains the fix.
-
-To start without the add-ons without rebuilding, set `LARP_OWNED` to an empty value in larp's `bin\launch.ps1`,
-after the line that clears the `LARP_*` variables.
 
 ## Troubleshooting
 
