@@ -83,7 +83,7 @@ enum Remote<T> {
 }
 
 enum JobEnd {
-    Ok(Summary),
+    Ok(Box<Summary>),
     Failed(String),
     Cancelled,
 }
@@ -939,8 +939,7 @@ impl App {
         let left_w = (w * 0.54).floor();
         ui.horizontal_top(|ui| {
             ui.allocate_ui_with_layout(vec2(left_w, 200.0), Layout::top_down(Align::Min), |ui| {
-                for i in 0..STEP_COUNT {
-                    let (state, detail) = self.steps[i].clone();
+                for (i, (state, detail)) in self.steps.clone().into_iter().enumerate() {
                     ui.horizontal(|ui| {
                         ui.set_min_height(27.0);
                         match state {
