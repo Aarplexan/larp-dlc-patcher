@@ -1,6 +1,6 @@
 <div align="center">
 
-# LARP Vice Patcher
+# LARP DLC Patcher
 
 **Build the latest stable [larp](https://github.com/larpcity/larp) with the add-ons you own on Xbox — in one click.**
 
@@ -10,7 +10,7 @@
 ![Languages](https://img.shields.io/badge/languages-13-ff3cac)
 [![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 
-<img src="docs/screenshots/build.png" alt="LARP Vice Patcher — Build page after a successful build" width="900">
+<img src="docs/screenshots/build.png" alt="LARP DLC Patcher — Build page after a successful build" width="900">
 
 </div>
 
@@ -44,7 +44,7 @@
 ## What it does
 
 larp's official builds answer *"not owned"* for every add-on, so the Ultimate Edition Upgrade and the Vice City Pack you
-bought on Xbox are missing on PC. LARP Vice Patcher automates the whole workaround:
+bought on Xbox are missing on PC. LARP DLC Patcher automates the whole workaround:
 
 1. finds the **latest stable larp release** on GitHub (or the one you pick);
 2. downloads its **source code** into a fresh folder;
@@ -176,7 +176,7 @@ your previous `larp.exe` is kept in **Backups**.
 Example — rebuild every Saturday at 10:00 with Task Scheduler:
 
 ```powershell
-schtasks /Create /TN "LARP Vice Patcher" /SC WEEKLY /D SAT /ST 10:00 `
+schtasks /Create /TN "LARP DLC Patcher" /SC WEEKLY /D SAT /ST 10:00 `
   /TR "\"C:\Tools\LarpVicePatcher\larp-vice-patcher.exe\" --no-gui"
 ```
 
