@@ -1,0 +1,103 @@
+name: Release
+
+# Push a tag such as v2.1.0 (it must match the version in Cargo.toml):
+#   git tag v2.1.0 && git push origin v2.1.0
+# The workflow tests, builds and publishes the Windows build to GitHub Releases.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build again (e.g. v2.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Install Rust
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Check the tag against Cargo.toml
+        id: version
+        shell: bash
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}"
+          CARGO_VERSION=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          if [ "$VERSION" != "$CARGO_VERSION" ]; then
+            echo "::error::Tag $TAG does not match the version in Cargo.toml ($CARGO_VERSION)"
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Tests
+        run: cargo test --locked
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Package
+        shell: bash
+        run: |
+          V="${{ steps.version.outputs.version }}"
+          NAME="LarpVicePatcher-$V-windows-x64"
+          mkdir -p "dist/$NAME"
+          cp target/release/larp-vice-patcher.exe README.md LICENSE CHANGELOG.md "dist/$NAME/"
+          cd dist
+          7z a -tzip "$NAME.zip" "$NAME" > /dev/null
+          cp "$NAME/larp-vice-patcher.exe" "larp-vice-patcher-$V.exe"
+          rm -r "$NAME"
+          sha256sum "$NAME.zip" "larp-vice-patcher-$V.exe" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Release notes from CHANGELOG.md
+        shell: bash
+        run: |
+          V="${{ steps.version.outputs.version }}"
+          awk -v v="$V" '
+            index($0, "## [" v "]") == 1 { on = 1; next }
+            on && /^## \[/ { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "See CHANGELOG.md." > notes.md
+          {
+            echo
+            echo "### Checksums (SHA-256)"
+            echo '```'
+            cat dist/SHA256SUMS.txt
+            echo '```'
+          } >> notes.md
+
+      - name: Publish the GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          PRE=""
+          case "$TAG" in *-*) PRE="--prerelease" ;; esac
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+            gh release edit "$TAG" --notes-file notes.md
+          else
+            gh release create "$TAG" dist/* --title "LARP Vice Patcher $TAG" --notes-file notes.md $PRE
+          fi

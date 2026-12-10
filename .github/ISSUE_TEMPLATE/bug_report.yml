@@ -1,0 +1,33 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Patcher version
+      description: Shown at the top of the window (e.g. v2.1.0)
+    validations:
+      required: true
+  - type: input
+    id: larp
+    attributes:
+      label: larp release
+      description: The release you tried to build (e.g. v1.3.0)
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: diag
+    attributes:
+      label: Diagnostics page
+      description: Paste or screenshot the Diagnostics page.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Log page → Copy, or attach the file from builds\logs\.
+      render: text

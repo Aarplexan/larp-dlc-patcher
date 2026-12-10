@@ -1,0 +1,6 @@
+# Source files keep LF everywhere (the tests compare exact text).
+* text=auto eol=lf
+# This fixture must keep its CRLF line endings.
+tests/fixtures/xstore_patched_crlf.rs -text
+*.ico binary
+*.png binary

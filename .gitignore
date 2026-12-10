@@ -1,0 +1,6 @@
+/target
+/builds
+/dist
+vice-patcher.json
+*.log
+/_to_delete
